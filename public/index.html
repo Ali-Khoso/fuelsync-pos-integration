@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FuelSync | POS Integration Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">F</div>
+      <div>
+        <h1>FuelSync</h1>
+        <p>POS integration console for fuel &amp; convenience stores</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill demo" id="demoPill" title="All data on this page is simulated. No real stores, no real card data.">Simulated demo data</span>
+      <span class="pill queue" id="queuePill">queue: -</span>
+      <span class="live"><i></i> live</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis"></section>
+
+    <section class="card wide">
+      <div class="card-h">
+        <h2>Stores <small>POS vendor adapters: Gilbarco Passport and Verifone Commander/Ruby2 style</small></h2>
+      </div>
+      <div class="tablewrap">
+        <table id="storesTable">
+          <thead><tr><th>Store</th><th>POS</th><th>Status</th><th>Last data</th><th class="r">Transactions</th><th class="r">Sales today</th><th>Sequence gaps</th><th>Simulate</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">Buttons act as the store's POS: send a batch of sales, go offline (sales are recorded locally and queued), come back and backfill, re-send a file, or drop 20 sales to trigger gap detection.</p>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-h"><h2>Sales, last 7 days <small>fuel vs merchandise</small></h2></div>
+        <div id="chart"></div>
+        <div id="grades" class="grades"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Push a price change <small>validated, queued, retried, audited</small></h2></div>
+        <form id="priceForm" class="form">
+          <label>Item
+            <select id="pcItem"></select>
+          </label>
+          <label>New price ($)
+            <input id="pcPrice" type="number" step="0.01" min="0.01" max="99.99" value="3.45" />
+          </label>
+          <div class="stores-pick" id="pcStores"></div>
+          <div class="row">
+            <button class="btn primary" type="submit">Push to selected stores</button>
+            <button class="btn ghost" type="button" id="pcEdit" title="A store manager changes this item's price at the register, so the next push hits a version conflict">Simulate store-side edit</button>
+          </div>
+        </form>
+        <div class="tablewrap small">
+          <table id="pcTable"><thead><tr><th>#</th><th>Store</th><th>Item</th><th class="r">Old</th><th class="r">New</th><th>Status</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-h"><h2>Sync runs <small>every file, with idempotency counters</small></h2></div>
+        <div class="tablewrap small">
+          <table id="runsTable"><thead><tr><th>Store</th><th>Source</th><th>Result</th><th class="r">Received</th><th class="r">New</th><th class="r">Dupes</th><th class="r">Rejected</th><th class="r" title="Full card numbers / CVV stripped before storage">PCI stripped</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Fuel tanks <small>latest readings</small></h2></div>
+        <div id="tanks" class="tanks"></div>
+      </section>
+    </div>
+
+    <section class="card wide">
+      <div class="card-h"><h2>Card reconciliation <small>POS card tenders vs processor settlement batch</small></h2></div>
+      <div class="tablewrap small">
+        <table id="recTable"><thead><tr><th>Date</th><th>Store</th><th class="r">POS card sales</th><th class="r">Settled batch</th><th class="r">Variance</th><th class="r">Fees</th><th class="r">Chargebacks</th><th class="r">Expected deposit</th><th>Status</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section class="card wide">
+      <div class="card-h tabs">
+        <button class="tab on" data-tab="conflicts">Price conflicts</button>
+        <button class="tab" data-tab="audit">Audit log</button>
+        <button class="tab" data-tab="events">Webhook events</button>
+      </div>
+      <div class="tablewrap small" id="logPane"></div>
+    </section>
+  </main>
+
+  <footer>
+    FuelSync is a portfolio project. The POS systems are simulated (vendor-style XML), so no real store or customer data is shown.
+    <a href="/api/v1/health">API health</a>
+  </footer>
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
