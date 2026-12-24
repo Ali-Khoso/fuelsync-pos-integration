@@ -65,7 +65,21 @@ flowchart LR
 
 Outbound webhooks: set `WEBHOOK_URL` and events (`sync.completed`, `store.gap_detected`, `store.offline`, `price.pushed`, `price.conflict`, `job.dead`) are delivered as HMAC-signed JSON, with retries.
 
+## Download the project
+
+**Clone it with Git:**
+
+```bash
+git clone https://github.com/Ali-Khoso/fuelsync-pos-integration.git
+cd fuelsync-pos-integration
+```
+
+**Or download it without Git:** click the green **Code** button at the top of this page, choose **Download ZIP**, extract it and open the `fuelsync-pos-integration-main` folder.
+
+
 ## Run locally
+
+You need Node.js 20 or newer. Run these inside the project folder:
 
 ```bash
 npm ci
@@ -73,6 +87,13 @@ npm run dev          # http://localhost:3000, embedded Postgres, simulated store
 ```
 
 The `dev` script already enables the demo settings (`DEMO_MODE`, `SIM_ENABLED`, `SEED_ON_EMPTY`; see `.env.example`). With a real Postgres set `DATABASE_URL`.
+
+On Windows, `npm run dev` needs a Unix-style shell. In PowerShell, use this instead:
+
+```powershell
+$env:DEMO_MODE="true"; $env:SIM_ENABLED="true"; $env:SEED_ON_EMPTY="true"
+npx tsx watch src/server.ts
+```
 
 ```bash
 npm test             # 20 tests: adapters, idempotency, gaps, PCI stripping, price push, API auth
